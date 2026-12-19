@@ -1,0 +1,99 @@
+{
+  "data": "synthetic (simulated product-analytics features)",
+  "reference_rows": 4000,
+  "simulated_windows": 60,
+  "window_size": 600,
+  "detector_evaluation": {
+    "true_positives": 30,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "true_negatives": 30,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "example_drifted_window": {
+    "drift_strength": 0.85,
+    "alert_fired": true,
+    "features": [
+      {
+        "feature": "clicks_per_session",
+        "psi": 2.4859,
+        "ks_statistic": 0.5659,
+        "ks_pvalue": 3.761536778317038e-147,
+        "reference_mean": 14.037,
+        "window_mean": 8.717,
+        "level": "alert"
+      },
+      {
+        "feature": "income_k",
+        "psi": 0.8221,
+        "ks_statistic": 0.3814,
+        "ks_pvalue": 4.476974345943427e-67,
+        "reference_mean": 67.657,
+        "window_mean": 86.653,
+        "level": "alert"
+      },
+      {
+        "feature": "session_minutes",
+        "psi": 0.5642,
+        "ks_statistic": 0.3188,
+        "ks_pvalue": 5.353486754958059e-47,
+        "reference_mean": 15.785,
+        "window_mean": 10.288,
+        "level": "alert"
+      },
+      {
+        "feature": "age",
+        "psi": 0.5087,
+        "ks_statistic": 0.2835,
+        "ks_pvalue": 3.0132908757308548e-37,
+        "reference_mean": 41.835,
+        "window_mean": 33.958,
+        "level": "alert"
+      }
+    ]
+  },
+  "example_clean_window": {
+    "alert_fired": false,
+    "max_psi": 0.0277,
+    "features": [
+      {
+        "feature": "session_minutes",
+        "psi": 0.0277,
+        "ks_statistic": 0.0307,
+        "ks_pvalue": 0.7040592857648028,
+        "reference_mean": 15.785,
+        "window_mean": 15.35,
+        "level": "stable"
+      },
+      {
+        "feature": "age",
+        "psi": 0.0138,
+        "ks_statistic": 0.0347,
+        "ks_pvalue": 0.5503872845660575,
+        "reference_mean": 41.835,
+        "window_mean": 41.81,
+        "level": "stable"
+      },
+      {
+        "feature": "clicks_per_session",
+        "psi": 0.0125,
+        "ks_statistic": 0.0207,
+        "ks_pvalue": 0.9769991326058635,
+        "reference_mean": 14.037,
+        "window_mean": 14.173,
+        "level": "stable"
+      },
+      {
+        "feature": "income_k",
+        "psi": 0.0065,
+        "ks_statistic": 0.029,
+        "ks_pvalue": 0.7667866704139086,
+        "reference_mean": 67.657,
+        "window_mean": 67.409,
+        "level": "stable"
+      }
+    ]
+  }
+}
