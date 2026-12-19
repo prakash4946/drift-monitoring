@@ -43,7 +43,7 @@ def make_window(n: int = 600, seed: int = 0, drift: float = 0.0) -> pd.DataFrame
 
 def simulate_windows(n_windows: int = 60, window_size: int = 600,
                      seed: int = 123) -> list[tuple[pd.DataFrame, bool, float]]:
-    """Half the windows are clean, half drifted (drift in [0.45, 1.0]).
+    """Half the windows are clean, half drifted (drift in [0.15, 0.85]).
 
     Returns (window, is_drifted, drift_strength) triples in shuffled order,
     giving ground-truth labels to score the detector against.
@@ -52,7 +52,7 @@ def simulate_windows(n_windows: int = 60, window_size: int = 600,
     out = []
     for i in range(n_windows):
         drifted = i % 2 == 1
-        strength = float(rng.uniform(0.45, 1.0)) if drifted else 0.0
+        strength = float(rng.uniform(0.15, 0.85)) if drifted else 0.0
         out.append((make_window(window_size, seed=int(rng.integers(1e9)),
                                 drift=strength), drifted, strength))
     rng.shuffle(out)

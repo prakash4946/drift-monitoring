@@ -35,14 +35,14 @@ python3 -m unittest discover -s tests -v
 ## Actual results (from `python3 demo.py`, see `results.json`)
 
 Detector over 60 simulated windows (30 clean, 30 drifted with strength
-0.45–1.0, 600 rows each, reference n=4000):
+0.15–0.85, 600 rows each, reference n=4000):
 
 | Metric | Value |
 |---|---|
 | Precision | 1.0 |
-| Recall | 1.0 |
-| F1 | 1.0 |
-| TP / FP / FN / TN | 30 / 0 / 0 / 30 |
+| Recall | 0.9 |
+| F1 | 0.9474 |
+| TP / FP / FN / TN | 27 / 0 / 3 / 30 |
 
 For an example strongly drifted window (strength 0.85) the alert fired,
 with the largest PSI on `clicks_per_session` (PSI 2.4859, KS
@@ -60,3 +60,6 @@ with the largest PSI on `clicks_per_session` (PSI 2.4859, KS
   (e.g. a domain classifier) and tie alerts to model-quality metrics.
 - KS p-values are asymptotic and, at these sample sizes, almost always
   "significant" — the PSI effect size is the more useful alert signal.
+
+The 3 missed windows are the subtlest drifts: the policy deliberately
+requires a clear PSI signal, so very weak drift passes until it grows.

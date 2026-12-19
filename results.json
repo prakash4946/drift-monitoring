@@ -4,13 +4,13 @@
   "simulated_windows": 60,
   "window_size": 600,
   "detector_evaluation": {
-    "true_positives": 30,
+    "true_positives": 27,
     "false_positives": 0,
-    "false_negatives": 0,
+    "false_negatives": 3,
     "true_negatives": 30,
     "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
+    "recall": 0.9,
+    "f1": 0.9474
   },
   "example_drifted_window": {
     "drift_strength": 0.85,
