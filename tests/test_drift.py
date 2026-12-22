@@ -58,5 +58,36 @@ class TestPolicy(unittest.TestCase):
         self.assertIn("precision", ev)
 
 
+class TestInputValidation(unittest.TestCase):
+    def test_psi_rejects_empty_non_finite_and_unbounded_bins(self):
+        x = np.random.default_rng(0).normal(0, 1, 100)
+        for args in (([], x), (x, [np.nan] * 10), ([np.inf] * 10, x)):
+            with self.assertRaises(ValueError):
+                population_stability_index(*args)
+        with self.assertRaisesRegex(ValueError, "bins"):
+            population_stability_index(x, x, bins=10**9)
+        with self.assertRaisesRegex(ValueError, "eps"):
+            population_stability_index(x, x, eps=0)
+
+    def test_ks_rejects_empty_and_bad_pvalue_inputs(self):
+        with self.assertRaises(ValueError):
+            ks_statistic([], [1.0])
+        with self.assertRaises(ValueError):
+            ks_statistic([np.nan], [1.0])
+        with self.assertRaises(ValueError):
+            ks_pvalue(0.5, 0, 10)
+        with self.assertRaises(ValueError):
+            ks_pvalue(2.0, 10, 10)
+
+    def test_report_rejects_missing_feature_and_data_bounds(self):
+        ref = make_reference(100, seed=1)
+        with self.assertRaisesRegex(ValueError, "missing"):
+            feature_report(ref, ref.drop(columns=["age"]))
+        with self.assertRaises(ValueError):
+            make_window(0)
+        with self.assertRaises(ValueError):
+            make_reference(10**9)
+
+
 if __name__ == "__main__":
     unittest.main()
