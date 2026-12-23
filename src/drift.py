@@ -16,6 +16,21 @@ import pandas as pd
 
 PSI_WARNING = 0.10
 PSI_ALERT = 0.25
+MAX_BINS = 1_000
+MAX_SAMPLES = 10_000_000
+
+
+def _finite_sample(values, name):
+    try:
+        arr = np.asarray(values, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be numeric") from exc
+    if arr.ndim != 1 or arr.size == 0 or arr.size > MAX_SAMPLES:
+        raise ValueError(f"{name} must be a non-empty 1-D sample of at most "
+                         f"{MAX_SAMPLES} values")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} must contain only finite values")
+    return arr
 
 
 def population_stability_index(expected: np.ndarray, actual: np.ndarray,
@@ -26,8 +41,13 @@ def population_stability_index(expected: np.ndarray, actual: np.ndarray,
     the expected/actual proportions. Proportions are floored at ``eps``
     so empty bins contribute a large-but-finite penalty.
     """
-    expected = np.asarray(expected, dtype=float)
-    actual = np.asarray(actual, dtype=float)
+    if (not isinstance(bins, int) or isinstance(bins, bool)
+            or not 2 <= bins <= MAX_BINS):
+        raise ValueError(f"bins must be an integer in [2, {MAX_BINS}]")
+    if not np.isfinite(eps) or not 0 < eps < 1:
+        raise ValueError("eps must be in (0, 1)")
+    expected = _finite_sample(expected, "expected")
+    actual = _finite_sample(actual, "actual")
     edges = np.unique(np.quantile(expected, np.linspace(0, 1, bins + 1)))
     if len(edges) < 3:  # (near-)constant feature: no meaningful binning
         return 0.0
@@ -41,8 +61,8 @@ def population_stability_index(expected: np.ndarray, actual: np.ndarray,
 
 def ks_statistic(a: np.ndarray, b: np.ndarray) -> float:
     """Two-sample KS statistic: max |ECDF_a(x) - ECDF_b(x)| over pooled x."""
-    a = np.sort(np.asarray(a, dtype=float))
-    b = np.sort(np.asarray(b, dtype=float))
+    a = np.sort(_finite_sample(a, "a"))
+    b = np.sort(_finite_sample(b, "b"))
     pooled = np.sort(np.concatenate([a, b]))
     cdf_a = np.searchsorted(a, pooled, side="right") / len(a)
     cdf_b = np.searchsorted(b, pooled, side="right") / len(b)
@@ -51,6 +71,10 @@ def ks_statistic(a: np.ndarray, b: np.ndarray) -> float:
 
 def ks_pvalue(d: float, n: int, m: int) -> float:
     """Asymptotic KS p-value via the Kolmogorov distribution series."""
+    if not np.isfinite(d) or not 0.0 <= d <= 1.0:
+        raise ValueError("d must be in [0, 1]")
+    if n <= 0 or m <= 0:
+        raise ValueError("sample sizes must be positive")
     if d <= 0:
         return 1.0
     en = np.sqrt(n * m / (n + m))
@@ -69,6 +93,11 @@ def alert_level(psi: float) -> str:
 
 def feature_report(reference: pd.DataFrame, window: pd.DataFrame) -> pd.DataFrame:
     """Per-feature PSI, KS statistic/p-value, means and alert level."""
+    missing = [c for c in reference.columns if c not in window.columns]
+    if missing:
+        raise ValueError(f"window is missing features: {missing}")
+    if len(reference) == 0 or len(window) == 0:
+        raise ValueError("reference and window must be non-empty")
     rows = []
     for col in reference.columns:
         ref, cur = reference[col].to_numpy(), window[col].to_numpy()

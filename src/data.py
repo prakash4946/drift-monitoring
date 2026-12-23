@@ -14,8 +14,17 @@ import pandas as pd
 FEATURES = ["age", "income_k", "session_minutes", "clicks_per_session"]
 
 
+MAX_ROWS = 1_000_000
+
+
+def _check_n(n, name="n"):
+    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= MAX_ROWS:
+        raise ValueError(f"{name} must be an integer in [1, {MAX_ROWS}]")
+
+
 def _sample(n: int, rng: np.random.Generator, drift: float) -> pd.DataFrame:
-    if not 0.0 <= drift <= 1.0:
+    _check_n(n)
+    if not np.isfinite(drift) or not 0.0 <= drift <= 1.0:
         raise ValueError("drift must be in [0, 1]")
     age = rng.normal(42 - 10 * drift, 11 + 3 * drift, n)
     income = rng.normal(68 + 22 * drift, 18 + 6 * drift, n)
@@ -48,6 +57,10 @@ def simulate_windows(n_windows: int = 60, window_size: int = 600,
     Returns (window, is_drifted, drift_strength) triples in shuffled order,
     giving ground-truth labels to score the detector against.
     """
+    _check_n(n_windows, "n_windows")
+    _check_n(window_size, "window_size")
+    if n_windows * window_size > MAX_ROWS:
+        raise ValueError(f"n_windows * window_size must be at most {MAX_ROWS}")
     rng = np.random.default_rng(seed)
     out = []
     for i in range(n_windows):
